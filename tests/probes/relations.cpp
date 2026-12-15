@@ -187,6 +187,7 @@ TEST_CASE( "relations between measures of disorder", "[probe]" )
     // https://morwenn.github.io/presortedness/2026/07/26/TSB012-relationship-between-amp-and-mono.html
     // https://morwenn.github.io/presortedness/2026/11/01/TSB013-mono-in-the-partial-ordering-of-measures-of-disorder.html
     // https://morwenn.github.io/presortedness/2026/11/22/TSB014-relationships-between-osc-mono-and-reve.html
+    // https://morwenn.github.io/presortedness/2026/12/13/TSB016-a-tighter-inequality-between-osc-and-reve.html
 
     rc::prop("Mono(X) ≤ Runs(X)", [](const std::vector<int>& sequence) {
         return mono(sequence) <= runs(sequence);
@@ -216,18 +217,31 @@ TEST_CASE( "relations between measures of disorder", "[probe]" )
         return enc(sequence) <= mono(sequence) + 1;
     });
 
-    rc::prop("Osc(X) ≤ 2 * |X| * Runs(X)", [](const std::vector<int>& sequence) {
+    rc::prop("Osc(X) ≤ 2 * (|X| - 2) * Runs(X)", [](const std::vector<int>& sequence) {
         auto size = static_cast<difference_type>(sequence.size());
+        if (size >= 2) size -= 2;
         return osc(sequence) <= 2 * size * runs(sequence);
     });
 
-    rc::prop("Osc(X) ≤ 2 * |X| * Mono(X)", [](const std::vector<int>& sequence) {
+    rc::prop("Osc(X) ≤ 2 * (|X| - 2) * Mono(X)", [](const std::vector<int>& sequence) {
         auto size = static_cast<difference_type>(sequence.size());
+        if (size >= 2) size -= 2;
         return osc(sequence) <= 2 * size * mono(sequence);
     });
 
-    rc::prop("Osc(X) ≤ |X| * Reve(X)", [](const std::vector<int>& sequence) {
+    rc::prop("Osc(X) ≤ (|X| - 2) * Reve(X)", [](const std::vector<int>& sequence) {
         auto size = static_cast<difference_type>(sequence.size());
+        if (size >= 2) size -= 2;
         return osc(sequence) <= size * reve(sequence);
+    });
+
+    rc::prop("Osc(X) ≤ Reve(X) * (|X| - Reve(X)/2 - 1)", [](const std::vector<int>& sequence) {
+        auto size = static_cast<difference_type>(sequence.size());
+        auto reve = cppsort::probe::reve(sequence);
+        if (size % 2 == 0) {
+            return osc(sequence) <= reve * (size - reve/2 - 1);
+        } else {
+            return osc(sequence) <= (reve * (2*size - reve - 2) - 1) / 2;
+        }
     });
 }
