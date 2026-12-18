@@ -238,7 +238,7 @@ TEST_CASE( "relations between measures of disorder", "[probe]" )
     rc::prop("Osc(X) ≤ Reve(X) * (|X| - Reve(X)/2 - 1)", [](const std::vector<int>& sequence) {
         auto size = static_cast<difference_type>(sequence.size());
         auto reve = cppsort::probe::reve(sequence);
-        if (size % 2 == 0) {
+        if (reve % 2 == 0) {
             return osc(sequence) <= reve * (size - reve/2 - 1);
         } else {
             return osc(sequence) <= (reve * (2*size - reve - 2) - 1) / 2;
