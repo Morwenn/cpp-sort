@@ -36,7 +36,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=Debug
           -DCPPSORT_BUILD_TESTING=ON
           -DCPPSORT_ENABLE_COVERAGE=ON
-          -DGENINFO_EXTRA_FLAGS="--ignore-errors mismatch,mismatch"
+          -DGENINFO_EXTRA_FLAGS="--ignore-errors mismatch,mismatch,inconsistent"
           -DLCOV_EXTRA_FLAGS="--ignore-errors unused"
           -G"Unix Makefiles"
 
