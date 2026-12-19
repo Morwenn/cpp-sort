@@ -22,11 +22,11 @@ In the rest of this document, we also use the following notation:
 > 5. $M(⟨e⟩X) ≤ \lvert X \rvert + M(X)$ for every element $e$ of the domain
 
 Mannila's goal was to define strong properties allowing to reason about the minimum amount of work required for an adaptive sorting algorithm to sort a sequence with little disorder. Namely:
-* Criterion 1 above tries to formally represent the intuitive notion that no work is needed to sort a sequence that is already sorted.
-* Criterion 4 considers that if $X \le Y$, then sorting $XY$ should take no more work than sorting $X$ and $Y$ individually.
-* Explanation for the other criteria follow a similar logic can be found in the aforementioned paper.
+* Axiom 1 above tries to formally represent the intuitive notion that no work is needed to sort a sequence that is already sorted.
+* Axiom 4 considers that if $X \le Y$, then sorting $XY$ should take no more work than sorting $X$ and $Y$ individually.
+* Explanation for the other axioms follow a similar logic can be found in the aforementioned paper.
 
-Some authors found that definition to be overly strict for their application, and considered that it excludes several useful metrics that have historically been used as measures of disorders. Jingsen Chen was one of them, and proposed to loosen the criteria in *Computing and ranking measures of presortedness* to encompass more existing measures of disorder:
+Some authors find that definition to be overly strict for their application, and consider that it excludes several useful metrics that have historically been used as measures of disorders. Jingsen Chen is one of them, and proposes to loosen the axioms in *Computing and ranking measures of presortedness* to encompass more existing measures of disorder:
 
 > Let $a$, $b$ and $c$ be positive constants. Given two sequences $X$ and $Y$ of distinct elements, a measure of presortedness *M* is a function that satisfies the following properties:
 >
@@ -36,9 +36,9 @@ Some authors found that definition to be overly strict for their application, an
 > 4. If $X \le Y$, then $M(XY) ≤ M(X) + M(Y) + b$
 > 5. $M(⟨e⟩X) ≤ \lvert X \rvert + M(X) + c$ for every element $e$ of the domain
 
-That loosened definition however is arguably less suited to estimate the amount of work need to order a sequence. We include it here for the sake of exposition and to highlight that vocabulary in the domain has historically been debated, but in the rest of this document the expression *measure of presortedness* refers to any measure of disorder that satisfies Mannila's five criteria.
+That loosened definition is enough to compare measures of disorder, and to derive some useful properties. We include it here to highlight that vocabulary in the domain has historically been debated, but in the rest of this document the expression *measure of presortedness* refers to any measure of disorder that satisfies Mannila's original five axioms.
 
-Speaking of which, Mannila actually deemed those five criteria insufficiently strong to reason about the minimum amount of work required to sort a sequence. Following in his steps, Estivill-Castro proposes in *Sorting and Measures of Disorder* a couple of new properties he considers "intuitively desirable" to formally represent the idea of presortedness:
+Speaking of which, Mannila actually deemed those five axioms insufficiently strong to reason about the minimum amount of work required to sort a sequence. Following in his steps, Estivill-Castro proposes in *Sorting and Measures of Disorder* a couple of new properties he considers "intuitively desirable" to formally represent the idea of presortedness:
 * **Prefix monotonicity:** given a measure of disorder $M$ and three sequences $X$, $Y$ and $Z$, if $X \le Z$, $Y \le Z$ and $M(X) \le M(Y)$ then $M(XZ) \le M(YZ)$.
 * **Monotonicity:** given a measure of disorder $M$ and four sequences $W$, $X$, $Y$ and $Z$, if $W \le X \le Z$, $W \le Y \le Z$ and $M(X) \le M(Y)$, then $M(WXZ) \le M(WYZ)$.
 
@@ -76,7 +76,7 @@ While useful to understand what we want from a partial order on measures of diso
 
 That definition seems to match the one proposed much earlier by Alistair Moffat and Ola Petersson in *A Framework for Adaptive Sorting*, though the authors use the symbol $\supseteq$ instead of $\preceq$.
 
-To prove that two measures of disorder were equivalent, authors have used the simpler method of showing that there exists some non-0 constants $c$ and $d$ such as $M_1(X) \le c \cdot M_2(X) \le d \cdot M_1(X)$. For example, the result $\mathit{Max} \equiv \mathit{Dis}$ below was originally obtained by proving that $\mathit{Max}(X) \le \mathit{Dis}(X) \le 2 \mathit{Max}(X)$ for any sequence $X$.
+To prove that two measures of disorder are equivalent, authors have also used the simpler method of showing that there exists some non-0 constants $c$ and $d$ such as $M_1(X) \le c \cdot M_2(X) \le d \cdot M_1(X)$. For example, the result $\mathit{Max} \equiv \mathit{Dis}$ below was originally obtained by proving that $\mathit{Max}(X) \le \mathit{Dis}(X) \le 2 \mathit{Max}(X)$ for any sequence $X$.
 
 The graph below shows the partial ordering of several measures of disorder:
 - *Reg* is a measure of presortedness superior to all other ones in the graph.
@@ -85,9 +85,16 @@ The graph below shows the partial ordering of several measures of disorder:
 
 ![Partial ordering of measures of disorder](images/partial-ordering-measures-of-disorder.png)
 
-This graph is a modified version of the one found in *A framework for adaptive sorting*. The relations of *Mono* and *Amp* with other measures of disorder are empirically derived [original research][original-research] and known to be incomplete (unknown relations with *Osc* and *Loc*).
+This graph is a modified version of the one found in *A framework for adaptive sorting*. The relations of *Mono* and *Amp* with other measures of disorder are original research, which can be found on my blog:
+* [*Relationship between Amp and Runs*][TSB007]
+* *Amp and the partial ordering of measures of disorder* ([part 1][TSB008], [part 2][TSB009])
+* [*Relationship between Amp and Mono*][TSB012]
+* [*Mono in the partial ordering of measures of disorder*][TSB013]
+* [*Relationships between Osc, Mono and Reve*][TSB014]
 
-The measures of disorder in bold in the graph are available in **cpp-sort**, the others are not.
+The analysis is incomplete to this day: I haven't proved yet that $\mathit{Mono} \preceq \mathit{Amp} \preceq \mathit{Runs}$. If that conjecture does not hold, then the analysis gap extends all the way to measures better than $\mathit{Mono}$.
+
+The measures of disorder in bold in the graph are those available in **cpp-sort**, the others are not.
 
 ## Measures of disorder in cpp-sort
 
@@ -166,7 +173,7 @@ Where $N_{\mathit{eq}}(X)$ is the number of pairs of neighbors that compare equi
 
 `max_for_size`: $\lvert X \rvert - 2$ for [zigzag permutations][zigzag-permutation].
 
-**Note:** *Amp* does not respect Mannila's criterion 4: $\mathit{Amp}(\langle 1, 2, 3 \rangle) = 0$ and $\mathit{Amp}(\langle 6, 5, 4 \rangle) = 0$, but $\mathit{Amp}(\langle 1, 2, 3, 6, 5, 4 \rangle) = 4$.
+**Note:** *Amp* does not respect Mannila's 4th axiom: $\mathit{Amp}(\langle 1, 2, 3 \rangle) = 0$ and $\mathit{Amp}(\langle 6, 5, 4 \rangle) = 0$, but $\mathit{Amp}(\langle 1, 2, 3, 6, 5, 4 \rangle) = 4$.
 
 *New in version 2.1.0*
 
@@ -179,7 +186,7 @@ Where $N_{\mathit{eq}}(X)$ is the number of pairs of neighbors that compare equi
 Computes the number of elements in $X$ that aren't followed by the same element in the sorted permutation.
 
 Our implementation is slightly different from the original description in *Sublinear merging and natural mergesort* by S. Carlsson, C. Levcopoulos and O. Petersson:
-* It doesn't add 1 to the general result, thus returning 0 when $X$ is sorted and respecting Mannila's first criterion for what makes a measure of presortedness (though this change might be responsible for the breakage of criterion 4).
+* It doesn't add 1 to the general result, thus returning 0 when $X$ is sorted and respecting Mannila's first axiom for what makes a measure of presortedness (though this change might be responsible for the breakage of the 4th axiom).
 * It explicitly handles *equivalent elements*, while the original formal definition makes it difficult.
 
 | Complexity  | Memory      | Iterators     | Monotonic |
@@ -188,9 +195,9 @@ Our implementation is slightly different from the original description in *Subli
 
 `max_for_size`: $\lvert X \rvert - 1$ when $X$ is sorted in reverse order.
 
-**Note:** *Block* does not seem to respect Mannila's criterion 3 in the presence of *equivalent elements*.
+**Note:** *Block* does not seem to respect Mannila's 3rd axiom in the presence of *equivalent elements*.
 
-**Note²:** `probe::block` does not respect Mannila's criterion 4: $\mathit{Block}(\langle 1, 0 \rangle) = 1$ and $\mathit{Block}(\langle 2, 3 \rangle) = 0$, but $\mathit{Block}(\langle 1, 0, 2, 3 \rangle) = 2$.
+**Note²:** `probe::block` does not respect Mannila's 4th axiom: $\mathit{Block}(\langle 1, 0 \rangle) = 1$ and $\mathit{Block}(\langle 2, 3 \rangle) = 0$, but $\mathit{Block}(\langle 1, 0, 2, 3 \rangle) = 2$.
 
 ### *Dis*
 
@@ -224,7 +231,7 @@ Computes an approximation of the number of encroaching lists that can be extract
 
 Those lists are called encroaching because the bounds of a given list "encroach" those of all lists on its right.
 
-The number of encroaching lists does not satisfy the formal definition of a measure of presortedness because it returns $1$ for non-empty sorted sequences instead of $0$, which does not respect first Mannila's criterion. Using $\mathit{Enc}(X) - 1$ does not work either because it does not respect Mannila's fourth criterion. To circumvent these issues, `probe::enc` implements an equivalent measure of disorder $M_\mathit{Enc}$ proposed by V. Estivill-Castro in *Sorting and Measures of Disorder*, which satisfies all of Mannila's criteria for what makes a measure of presortedness:
+The number of encroaching lists does not satisfy the formal definition of a measure of presortedness because it returns $1$ for non-empty sorted sequences instead of $0$, which does not respect Mannila's first axiom. Using $\mathit{Enc}(X) - 1$ does not work either because it does not respect Mannila's fourth axiom. To circumvent these issues, `probe::enc` implements an equivalent measure of disorder $M_\mathit{Enc}$ proposed by V. Estivill-Castro in *Sorting and Measures of Disorder*, which satisfies all of Mannila's axioms for what makes a measure of presortedness:
 
 $$
 M_\mathit{Enc}(X)=
@@ -258,7 +265,7 @@ Computes the minimum number of exchanges required to sort $X$, which corresponds
 
 `max_for_size`: $\lvert X \rvert - 1$ when every element in $X$ is one element away from its sorted position.
 
-**Note:** *Exc* does not respect Mannila's criterion 3 (a subsequence contains no more disorder than the whole sequence): $\mathit{Exc}(\langle 3, 1, 2, 0 \rangle) = 1$, but $\mathit{Exc}(\langle 3, 1, 2 \rangle) = 2$.
+**Note:** *Exc* does not respect Mannila's 3rd axiom (a subsequence contains no more disorder than the whole sequence): $\mathit{Exc}(\langle 3, 1, 2, 0 \rangle) = 1$, but $\mathit{Exc}(\langle 3, 1, 2 \rangle) = 2$.
 
 *Warning: this algorithm might be noticeably slower when the passed range is not random-access.*
 
@@ -276,9 +283,9 @@ Computes the number of elements in $X$ that are not in their sorted position, wh
 
 `max_for_size`: $\lvert X \rvert$ when every element in $X$ is one element away from its sorted position.
 
-**Note:** *Ham* does not respect Mannila's criterion 3 (a subsequence contains no more disorder than the whole sequence): $\mathit{Ham}(\langle 3, 1, 2, 0 \rangle) = 2$, but $\mathit{Ham}(\langle 3, 1, 2 \rangle) = 3$.
+**Note:** *Ham* does not respect Mannila's 3rd axiom (a subsequence contains no more disorder than the whole sequence): $\mathit{Ham}(\langle 3, 1, 2, 0 \rangle) = 2$, but $\mathit{Ham}(\langle 3, 1, 2 \rangle) = 3$.
 
-**Note²:** *Ham* does not respect Mannila's criterion 5: $\mathit{Ham}(\langle 4, 1, 2, 3 \rangle) \not \le \lvert \langle 1, 2, 3 \rangle \rvert + \mathit{Ham}(\langle 1, 2, 3 \rangle)$.
+**Note²:** *Ham* does not respect Mannila's 5th axiom: $\mathit{Ham}(\langle 4, 1, 2, 3 \rangle) \not \le \lvert \langle 1, 2, 3 \rangle \rvert + \mathit{Ham}(\langle 1, 2, 3 \rangle)$.
 
 ### *Inv*
 
@@ -328,7 +335,7 @@ The measure of disorder is slightly different from its original description in [
 
 `max_for_size`: $\lfloor \frac{\lvert X \rvert + 1}{2} \rfloor - 1$ for [zigzag permutations][zigzag-permutation] (but not only those).
 
-**Note:** `probe::mono` does not respect Mannila's criterion 4: $\mathit{Mono}(\langle 1, 2, 3, 4, 5 \rangle) = 0$ and $\mathit{Mono}(\langle 10, 9, 8, 7, 6 \rangle) = 0$, but $\mathit{Mono}(\langle 1, 2, 3, 4, 5, 10, 9, 8, 7, 6 \rangle) = 1$.
+**Note:** `probe::mono` does not respect Mannila's 4th axiom: $\mathit{Mono}(\langle 1, 2, 3, 4, 5 \rangle) = 0$ and $\mathit{Mono}(\langle 10, 9, 8, 7, 6 \rangle) = 0$, but $\mathit{Mono}(\langle 1, 2, 3, 4, 5, 10, 9, 8, 7, 6 \rangle) = 1$.
 
 ### *Osc*
 
@@ -350,11 +357,11 @@ In the illustration above, we can see that a horizontal line drawn from $x_5$ cr
 
 `max_for_size`: it is reached when the values in $X$ are strongly oscillating, and equals $\frac{\lvert X \rvert(\lvert X \rvert - 2)}{2}$ when $\lvert X \rvert$ is even, and $\frac{\lvert X \rvert(\lvert X \rvert - 2) - 1}{2}$ when $\lvert X \rvert$ is odd.
 
-**Note:** *Osc* does not seem to respect Mannila's criterion 3 in the presence of *equivalent elements*.
+**Note:** *Osc* does not seem to respect Mannila's 3rd axiom in the presence of *equivalent elements*.
 
-**Note²:** *Osc* does not respect Mannila's criterion 4: $\mathit{Osc}(\langle 0 \rangle) = 0$ and $\mathit{Osc}(\langle 3, 2, 1 \rangle) = 0$, but $\mathit{Osc}(\langle 0, 3, 2, 1 \rangle) = 2$.
+**Note²:** *Osc* does not respect Mannila's 4th axiom: $\mathit{Osc}(\langle 0 \rangle) = 0$ and $\mathit{Osc}(\langle 3, 2, 1 \rangle) = 0$, but $\mathit{Osc}(\langle 0, 3, 2, 1 \rangle) = 2$.
 
-**Note³:** *Osc* does not respect Mannila's criterion 5: $\mathit{Osc}(\langle 3, 0, 4, 2, 5, 1 \rangle) \not \le \lvert \langle 0, 4, 2, 5, 1 \rangle \rvert + \mathit{Osc}(\langle 0, 4, 2, 5, 1 \rangle)$, simplified: $11 \not \le 5 + 5$.
+**Note³:** *Osc* does not respect Mannila's 5th axiom: $\mathit{Osc}(\langle 3, 0, 4, 2, 5, 1 \rangle) \not \le \lvert \langle 0, 4, 2, 5, 1 \rangle \rvert + \mathit{Osc}(\langle 0, 4, 2, 5, 1 \rangle)$, simplified: $11 \not \le 5 + 5$.
 
 ### *Rem*
 
@@ -386,7 +393,7 @@ The number of reversals in the growth direction of a sequence.
 
 `max_for_size`: $\lvert X \rvert - 2$ for [zigzag permutations][zigzag-permutation].
 
-**Note:** `probe::reve` does not respect Mannila's criterion 4: $\mathit{Reve}(\langle 1, 2, 3, 4, 5 \rangle) = 0$ and $\mathit{Reve}(\langle 10, 9, 8, 7, 6 \rangle) = 0$, but $\mathit{Reve}(\langle 1, 2, 3, 4, 5, 10, 9, 8, 7, 6 \rangle) = 1$.
+**Note:** `probe::reve` does not respect Mannila's 4th axiom: $\mathit{Reve}(\langle 1, 2, 3, 4, 5 \rangle) = 0$ and $\mathit{Reve}(\langle 10, 9, 8, 7, 6 \rangle) = 0$, but $\mathit{Reve}(\langle 1, 2, 3, 4, 5, 10, 9, 8, 7, 6 \rangle) = 1$.
 
 *New in version 2.2.0*
 
@@ -418,9 +425,9 @@ Spearman's footrule distance: sum of distances between the position of individua
 
 `max_for_size`: $\lfloor \frac{\lvert X \rvert^2}{2} \rfloor$ when $X$ is sorted in reverse order.
 
-**Note:** *Spear* does not respect Mannila's criterion 5: $\mathit{Spear}(\langle 4, 1, 2, 3 \rangle) \not \le \lvert \langle 4 \rangle \rvert + \mathit{Spear}(\langle 1, 2, 3 \rangle)$.
+**Note:** *Spear* does not respect Mannila's 5th axiom: $\mathit{Spear}(\langle 4, 1, 2, 3 \rangle) \not \le \lvert \langle 4 \rangle \rvert + \mathit{Spear}(\langle 1, 2, 3 \rangle)$.
 
-**Note²:** $\lfloor \frac{\mathit{Spear}(X)}{2} \rfloor$ respects Mannila's criterion 5, and is a proper measure of presortedness. A future version of **cpp-sort** might replace the current implementation with one that halves its result.
+**Note²:** $\lfloor \frac{\mathit{Spear}(X)}{2} \rfloor$ respects Mannila's 5th axiom, and is a proper measure of presortedness. A future version of **cpp-sort** might replace the current implementation with one that halves its result.
 
 ### *SUS*
 
@@ -495,8 +502,13 @@ Nevertheless we do know a few of the measure's properties:
 
   [hamming-distance]: https://en.wikipedia.org/wiki/Hamming_distance
   [longest-increasing-subsequence]: https://en.wikipedia.org/wiki/Longest_increasing_subsequence
-  [original-research]: Original-research.md#partial-ordering-of-mono
   [probe-sms]: Measures-of-disorder.md#sms
   [probe-sus]: Measures-of-disorder.md#sus
   [sort-race]: https://arxiv.org/ftp/arxiv/papers/1609/1609.04471.pdf
+  [TSB007]: https://morwenn.github.io/presortedness/2025/11/09/TSB007-relationship-between-amp-and-runs.html
+  [TSB008]: https://morwenn.github.io/presortedness/2026/02/15/TSB008-amp-and-the-partial-ordering-of-measures-of-disorder-part-1.html
+  [TSB009]: https://morwenn.github.io/presortedness/2026/03/22/TSB009-amp-in-the-partial-ordering-of-measures-of-disorder-part-2.html
+  [TSB012]: https://morwenn.github.io/presortedness/2026/07/26/TSB012-relationship-between-amp-and-mono.html
+  [TSB013]: https://morwenn.github.io/presortedness/2026/11/01/TSB013-mono-in-the-partial-ordering-of-measures-of-disorder.html
+  [TSB014]: https://morwenn.github.io/presortedness/2026/11/22/TSB014-relationships-between-osc-mono-and-reve.html
   [zigzag-permutation]: https://en.wikipedia.org/wiki/Alternating_permutation
